@@ -1,4 +1,4 @@
-import {stars} from "./pleiades.mjs";
+import {stars} from "./pleiades.mjs?v=2";
 
 const radians = Math.PI / 180;
 const wrap = degrees => (degrees % 360 + 360) % 360;

@@ -159,6 +159,7 @@ function initialize() {
         onLoss:() => fallback("The 3D view paused after losing graphics access. You can retry or select a star below.")
       });
       view.classList.add("is-rendered");
+      if (requestedIndex >= 0 || selected !== 0) stage.focus(selected);
       status.textContent = "Drag to orbit. Scroll or pinch to zoom. Select a star in the view or below.";
       const restoreFocus = activated && [enable, document.body].includes(document.activeElement);
       enable.hidden = true;
@@ -171,7 +172,10 @@ function initialize() {
 
   close.hidden = false;
   enable.hidden = false;
-  showStar();
+  const requested = new URLSearchParams(location.search).get("star");
+  const requestedIndex = stars.findIndex(star => star.name.toLowerCase() === requested);
+  if (requestedIndex >= 0) select(requestedIndex);
+  else showStar();
   enable.addEventListener("click", load3D);
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {

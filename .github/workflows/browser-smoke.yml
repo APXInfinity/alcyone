@@ -134,9 +134,11 @@ jobs:
                 const world = page.locator('#world canvas');
                 await world.waitFor({timeout:12000});
                 assert(await world.isVisible());
+                assert.equal(await world.evaluate(el => getComputedStyle(el).touchAction),"pan-y");
                 await page.getByRole('link',{name:/Look through the telescope/}).click();
                 await page.waitForFunction(() => document.querySelector('#scene-select').value==='solar');
                 await page.getByRole('link',{name:'Examine the Solar System'}).click();
+                assert.equal(await world.evaluate(el => getComputedStyle(el).touchAction),'none');
                 await page.locator('#object-search').fill('saturn');
                 await page.locator('#object-select').selectOption('Saturn');
                 assert.match(await page.locator('#object-info').innerText(), /9.537 AU/);

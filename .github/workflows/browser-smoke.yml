@@ -16,7 +16,7 @@ jobs:
       - name: Exercise the exhibit at its GitHub Pages base path
         run: |
           mkdir -p /tmp/alcyone-www/alcyone
-          cp index.html *.mjs *.css /tmp/alcyone-www/alcyone/
+          cp -r index.html *.mjs *.css images /tmp/alcyone-www/alcyone/
           python3 -m http.server 8765 --directory /tmp/alcyone-www &
           cd /tmp/alcyone-qa
           node --input-type=commonjs <<'JS'
@@ -40,7 +40,13 @@ jobs:
                 const canvas = page.locator('#cluster-view canvas');
                 await canvas.waitFor();
                 const before = await canvas.screenshot();
-                await page.getByRole('button',{name:'Merope',exact:true}).click();
+                const frame = await canvas.boundingBox();
+                const cameraDistance = Math.min(40,Math.max(24,18/(frame.width/frame.height)));
+                const unit = frame.height / (2 * Math.tan(21*Math.PI/180) * (cameraDistance+.8));
+                const merX = frame.x + frame.width/2 + (2770-2779.6)*.25*Math.cos(24*Math.PI/180)*.26*unit;
+                const merY = frame.y + frame.height/2 - (-3.1-15)*.26*unit;
+                if (device.hasTouch) await page.touchscreen.tap(merX,merY);
+                else await page.mouse.click(merX,merY);
                 await page.getByRole('heading',{name:'Merope'}).waitFor();
                 await page.waitForTimeout(650);
                 assert(!before.equals(await canvas.screenshot()), 'Selection should move the rendered view');
@@ -97,7 +103,7 @@ jobs:
                 await page.getByRole('button',{name:'Find direction'}).click();
                 assert.match(await page.locator('#finder-result').innerText(), /below the horizon.*Sun is above/);
                 const known = await page.evaluate(async () => {
-                  const {skyPosition} = await import('/alcyone/field-guide.mjs');
+                  const {skyPosition} = await import('/alcyone/field-guide.mjs?v=2');
                   return skyPosition(Date.UTC(2000,0,1,12),24.1703,56.7167-280.46061837);
                 });
                 assert(known.altitude > 89.99, 'A meridian crossing at matching latitude should place the object overhead');
@@ -118,13 +124,27 @@ jobs:
                 await page.locator('#gallery').scrollIntoViewIfNeeded();
                 assert.equal(await page.locator('#gallery img').count(),2);
                 for (const image of await page.locator('#gallery img').all()) {
-                  assert.match(await image.getAttribute('src'), /^https:\/\/cdn\.esahubble\.org\//);
+                  await image.scrollIntoViewIfNeeded();
+                  await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
                   assert(await image.getAttribute('alt'));
                 }
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
+              const fallback = await browser.newPage();
+              await fallback.addInitScript(() => {
+                const original = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function(type,...args) {
+                  if (type === 'webgl2') return null;
+                  return original.call(this,type,...args);
+                };
+              });
+              await fallback.goto('http://localhost:8765/alcyone/', {waitUntil:'domcontentloaded'});
+              await fallback.getByRole('link',{name:'Explore the Pleiades'}).click();
+              await fallback.getByText('3D is unavailable.',{exact:false}).waitFor();
+              await fallback.getByRole('button',{name:'Maia',exact:true}).click();
+              await fallback.getByRole('heading',{name:'Maia',exact:true}).waitFor();
             } finally {
               await browser.close();
             }

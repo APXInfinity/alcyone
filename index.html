@@ -11,10 +11,12 @@
 <link rel="stylesheet" href="./pleiades.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"}}</script>
 <script type="module" src="./pleiades.mjs"></script>
+<link rel="stylesheet" href="./field-guide.css">
+<script type="module" src="./field-guide.mjs"></script>
 </head>
 <body><a class="skip" href="#about">Skip to content</a>
 <header class="hero" id="home"><div class="nebula"></div><canvas id="stars" aria-hidden="true"></canvas><div class="star-glow" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main navigation"><a class="brand" href="#home"><span>✧</span>ALCYONE</a><div class="navlinks"><a href="#about">THE STAR</a><a href="#story">THE STORY</a><a href="#sisters">THE SISTERS</a></div></nav>
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="#home"><span>✧</span>ALCYONE</a><div class="navlinks"><a href="#about">THE STAR</a><a href="#story">THE STORY</a><a href="#sisters">THE SISTERS</a><a href="#guide">FIELD GUIDE</a></div></nav>
 <div class="hero-copy"><div class="eyebrow">A celestial love letter</div><h1>Alcyone</h1><div class="designation serif">Eta Tauri · η Tauri</div><h2>The brightest whisper<br>among the Seven Sisters.</h2><p class="description">Far beyond our world, a blue-white light shines.<br>A place where astronomy meets wonder.</p><a class="button" href="#sisters">Explore the Pleiades <span>↓</span></a></div>
 <div class="hero-bottom"><div>TAURUS / THE PLEIADES<br>ONE SMALL LIGHT. AN IMMENSE UNIVERSE.</div><a class="scroll" href="#about">SCROLL TO DISCOVER<span></span></a><div class="coordinates">03h 47m 29.077s<br>+24° 06′ 18.49″ · J2000</div></div></header>
 <main><section class="section intro" id="about"><div class="eyebrow">01 / A light across the ages</div><h2>Some lights feel<br>like they have always known us.</h2><div class="divider"></div><p class="body-copy">Alcyone is the brightest member of the Pleiades, an open star cluster in Taurus. Its blue-white light travels roughly 440 years to reach Earth. To look up is to receive a small piece of the distant past.</p></section>
@@ -58,6 +60,55 @@
 <noscript><p>Enable JavaScript to select stars and explore the cluster.</p></noscript>
 </div></section>
 <section class="section details"><div><div class="eyebrow">04 / Behind the glow</div><h2>Beauty, with<br>a scientific heartbeat.</h2><p>Rapid rotation stretches Alcyone at its equator. A gaseous disk surrounds it, and subtle changes in brightness reveal a star that is never quite still.</p><p class="small">The article lists nearby visual companions; their presence in a catalogue does not establish a gravitationally bound system.</p></div><dl class="facts"><div><dt>Constellation</dt><dd>Taurus</dd></div><div><dt>Star cluster</dt><dd>Pleiades · M45</dd></div><div><dt>Spectral classification</dt><dd>B7IIIe</dd></div><div><dt>Equatorial radius</dt><dd>10.56 solar radii</dd></div><div><dt>Polar radius</dt><dd>8.0 solar radii</dd></div><div><dt>Other designation</dt><dd>25 Tauri</dd></div></dl></section>
+<section class="section" id="guide" aria-labelledby="guide-title">
+<div class="eyebrow">Beyond the cluster</div><h2 id="guide-title">The Pleiades field guide</h2>
+<nav class="guide-nav" aria-label="Field guide"><a href="#journey">Journey</a><a href="#star-lab">Star laboratory</a><a href="#sky-finder">Sky finder</a><a href="#gallery">Photography</a><a href="#star-cards">Star cards</a></nav>
+<div class="guide-grid">
+<article class="guide-card" id="journey">
+<h3>From Earth to Alcyone</h3>
+<div id="journey-view" aria-hidden="true"><span></span></div>
+<p class="guide-distance" id="journey-distance">0 light-years from Earth</p>
+<p id="journey-note">Start at Earth. One light-year is the distance light travels in a year.</p>
+<div class="cluster-tools"><button type="button" id="journey-back" disabled>Previous</button><button type="button" id="journey-next">Next</button><button type="button" id="journey-play">Play journey</button><button type="button" id="journey-skip">Skip to Alcyone</button></div>
+<p class="model-note">Distance markers are compressed for the exhibit.</p>
+</article>
+<article class="guide-card" id="star-lab">
+<h3>Alcyone and the Sun</h3>
+<label for="lab-metric">Compare</label>
+<select id="lab-metric"><option value="radius">Equatorial radius</option><option value="temperature">Temperature</option><option value="luminosity">Luminosity</option></select>
+<div id="lab-result" aria-live="polite"></div>
+<p class="model-note">Approximate values. Each comparison uses its own linear scale. <a href="https://en.wikipedia.org/wiki/Alcyone_(star)">Alcyone data and references</a> · <a href="https://science.nasa.gov/sun/facts/">NASA Sun facts</a></p>
+</article>
+<article class="guide-card" id="sky-finder">
+<h3>Find the Pleiades tonight</h3>
+<form id="finder-form">
+<label>Location <select id="finder-place"><option value="catbalogan">Catbalogan, Samar</option><option value="tacloban">Tacloban, Leyte</option><option value="manila">Manila</option><option value="custom">Enter coordinates</option></select></label>
+<div class="guide-fields">
+<label>Latitude (°) <input id="finder-lat" type="number" min="-90" max="90" step="any" required></label>
+<label>Longitude (° east) <input id="finder-lon" type="number" min="-180" max="180" step="any" required></label>
+<label>Date and local time <input id="finder-time" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" required></label>
+<label>UTC offset (hours) <input id="finder-offset" type="number" min="-12" max="14" step="any" required></label>
+</div>
+<button type="submit">Find direction</button>
+</form>
+<p id="finder-result" aria-live="polite"></p>
+<p class="model-note">Approximate positions for the cluster center and Sun. Enter the UTC offset in effect at the selected location and time. Visibility also depends on the Moon, clouds, terrain and light pollution. <a href="https://aa.usno.navy.mil/faq/alt_az">US Naval Observatory method</a></p>
+</article>
+<article class="guide-card" id="star-cards">
+<h3>Take a star with you</h3>
+<label for="card-star">Choose a star</label><select id="card-star"></select>
+<div id="card-preview" aria-hidden="true"><span>ALCYONE · THE PLEIADES</span><strong></strong><small></small></div>
+<div class="cluster-tools"><button type="button" id="card-download">Download PNG</button><button type="button" id="card-copy">Copy star link</button></div>
+<p id="card-status" role="status"></p>
+</article>
+</div>
+<section id="gallery" aria-labelledby="gallery-title">
+<h3 id="gallery-title">The Pleiades in photographs</h3>
+<div class="guide-grid">
+<figure><a href="https://esahubble.org/images/opo0420a/"><img loading="lazy" decoding="async" src="https://cdn.esahubble.org/archives/images/screen/opo0420a.jpg" width="1200" height="960" alt="Blue Pleiades stars surrounded by reflection nebulosity, with a Hubble field-of-view overlay"></a><figcaption><strong>The Pleiades, wide field</strong><br>NASA, ESA and AURA/Caltech</figcaption></figure>
+<figure><a href="https://esahubble.org/images/opo0036a/"><img loading="lazy" decoding="async" src="https://cdn.esahubble.org/archives/images/screen/opo0036a.jpg" width="645" height="724" alt="Wisps of dust in the reflection nebula beside Merope"></a><figcaption><strong>Reflection nebula beside Merope</strong><br>NASA/ESA and the Hubble Heritage Team (STScI/AURA), George Herbig and Theodore Simon (University of Hawaii)</figcaption></figure>
+</div></section>
+</section>
 <section class="closing"><div class="eyebrow">There is always more to discover</div><h2>A little closer to infinity.</h2><p>Keep a little room in your life for wonder.</p><a class="button" href="https://en.wikipedia.org/wiki/Alcyone_(star)" target="_blank" rel="noopener noreferrer">Read the full story <span>↗</span></a></section></main>
 <footer><p>Scientific facts adapted and condensed from <a href="https://en.wikipedia.org/wiki/Alcyone_(star)">Wikipedia: Alcyone (star)</a>, retrieved October 1, 2026. Adapted factual text is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Celestial artwork is decorative. Poetic passages are original.</p><span>ALCYONE / A CELESTIAL LOVE LETTER</span></footer>
 <script>

@@ -218,6 +218,7 @@ export function buildUniverse(host, onSelect, onLoss) {
     const qualityChanged=previous?.quality!==next.quality;
     if(qualityChanged)resize();
     controls.enabled=next.mode!=="cinematic";
+    canvas.style.touchAction=controls.enabled?"none":"pan-y";
     controls.rotateSpeed=next.speed;controls.zoomSpeed=next.speed;controls.panSpeed=next.speed;
     if(next.selection!==previous?.selection||next.scene!==previous?.scene){
       selected=undefined;

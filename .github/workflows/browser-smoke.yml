@@ -1,0 +1,63 @@
+name: Browser smoke tests
+on:
+  push:
+    branches: [feature/pleiades-explorer]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/alcyone-qa playwright@1.56.1 three@0.179.1
+      - run: /tmp/alcyone-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the exhibit at its GitHub Pages base path
+        run: |
+          mkdir -p /tmp/alcyone-www/alcyone
+          cp index.html *.mjs pleiades.css /tmp/alcyone-www/alcyone/
+          python3 -m http.server 8765 --directory /tmp/alcyone-www &
+          cd /tmp/alcyone-qa
+          node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const {chromium, devices} = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({args: ['--enable-unsafe-swiftshader']});
+            try {
+              for (const device of [{viewport:{width:1280,height:900}}, devices['iPhone 13']]) {
+                const page = await browser.newPage(device);
+                const errors = [];
+                page.on('pageerror', error => errors.push(error.message));
+                await page.route('https://cdn.jsdelivr.net/npm/three@0.179.1/**', route => {
+                  const asset = new URL(route.request().url()).pathname.split('/three@0.179.1/')[1];
+                  return route.fulfill({path:path.join(process.cwd(),'node_modules','three',asset),contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});
+                });
+                await page.goto('http://localhost:8765/alcyone/', {waitUntil:'domcontentloaded'});
+                await page.getByRole('link',{name:'Explore the Pleiades'}).click();
+                await page.getByRole('button',{name:'Return to cluster'}).waitFor();
+                const canvas = page.locator('#cluster-view canvas');
+                await canvas.waitFor();
+                const before = await canvas.screenshot();
+                await page.getByRole('button',{name:'Merope',exact:true}).click();
+                await page.getByRole('heading',{name:'Merope'}).waitFor();
+                await page.waitForTimeout(650);
+                assert(!before.equals(await canvas.screenshot()), 'Selection should move the rendered view');
+                await page.getByRole('button',{name:'Mythology',exact:true}).click();
+                assert.match(await page.locator('#star-content').innerText(), /Sisyphus/);
+                await page.getByRole('button',{name:'Return to cluster'}).click();
+                await page.getByRole('button',{name:'Start guided tour'}).click();
+                await page.getByRole('heading',{name:'Alcyone',exact:true,level:3}).waitFor();
+                await page.getByRole('button',{name:'Stop guided tour'}).click();
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                assert.deepEqual(errors,[]);
+                await page.close();
+              }
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => {console.error(error);process.exitCode=1});
+          JS

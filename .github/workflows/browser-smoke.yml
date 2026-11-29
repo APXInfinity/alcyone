@@ -13,6 +13,13 @@ jobs:
           node-version: 22
       - run: npm install --prefix /tmp/alcyone-qa playwright@1.56.1 three@0.179.1
       - run: /tmp/alcyone-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Retrieve the two credited gallery images
+        run: |
+          set -eu
+          for name in opo0420a opo0036a; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 15 "https://cdn.esahubble.org/archives/images/screen/${name}.jpg" -o "/tmp/${name}.jpg"
+            base64 -w 800 "/tmp/${name}.jpg" | sed "s/^/PHOTO_${name} /"
+          done
       - name: Exercise the exhibit at its GitHub Pages base path
         run: |
           mkdir -p /tmp/alcyone-www/alcyone

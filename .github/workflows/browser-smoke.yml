@@ -16,7 +16,7 @@ jobs:
       - name: Exercise the exhibit at its GitHub Pages base path
         run: |
           mkdir -p /tmp/alcyone-www/alcyone
-          cp -r index.html *.mjs *.css images /tmp/alcyone-www/alcyone/
+          cp -r *.html *.mjs *.css images /tmp/alcyone-www/alcyone/
           python3 -m http.server 8765 --directory /tmp/alcyone-www &
           cd /tmp/alcyone-qa
           node --input-type=commonjs <<'JS'
@@ -103,7 +103,7 @@ jobs:
                 await page.getByRole('button',{name:'Find direction'}).click();
                 assert.match(await page.locator('#finder-result').innerText(), /below the horizon.*Sun is above/);
                 const known = await page.evaluate(async () => {
-                  const {skyPosition} = await import('/alcyone/field-guide.mjs?v=2');
+                  const {skyPosition} = await import('/alcyone/field-guide.mjs?v=3');
                   return skyPosition(Date.UTC(2000,0,1,12),24.1703,56.7167-280.46061837);
                 });
                 assert(known.altitude > 89.99, 'A meridian crossing at matching latitude should place the object overhead');
@@ -130,6 +130,37 @@ jobs:
                 }
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
                 assert.deepEqual(errors,[]);
+                await page.goto('http://localhost:8765/alcyone/universe.html', {waitUntil:'domcontentloaded'});
+                const world = page.locator('#world canvas');
+                await world.waitFor({timeout:12000});
+                assert(await world.isVisible());
+                assert.equal(await world.evaluate(el => getComputedStyle(el).touchAction),"pan-y");
+                await page.getByRole('link',{name:/Look through the telescope/}).click();
+                await page.waitForFunction(() => document.querySelector('#scene-select').value==='solar');
+                await page.getByRole('link',{name:'Examine the Solar System'}).click();
+                assert.equal(await world.evaluate(el => getComputedStyle(el).touchAction),'none');
+                await page.locator('#object-search').fill('saturn');
+                await page.locator('#object-select').selectOption('Saturn');
+                assert.match(await page.locator('#object-info').innerText(), /9.537 AU/);
+                await page.locator('#quality').selectOption('low');
+                await page.locator('#orbit-speed').selectOption('90');
+                await page.getByRole('button',{name:'Reset view'}).click();
+                await page.waitForTimeout(1150);
+                console.log('Universe solar scene frame interval (ms):',await page.locator('#world').getAttribute('data-frame-ms'));
+                await page.getByRole('button',{name:'Planetarium',exact:true}).click();
+                await page.locator('#sky-time').fill('2026-12-15T12:00');
+                await page.locator('#sky-time').dispatchEvent('change');
+                await page.locator('#sky-boundaries').check();
+                await page.locator('#object-select').selectOption('Sirius');
+                assert.match(await page.locator('#object-info').innerText(), /elevation.*bearing/);
+                await page.locator('#scene-select').selectOption('beyond');
+                await page.locator('#object-select').selectOption('Andromeda');
+                assert.match(await page.locator('#object-info').innerText(), /2.5 million light-years/);
+                await page.goto('http://localhost:8765/alcyone/universe.html?chapter=pleiades&object=Merope#controls',{waitUntil:'domcontentloaded'});
+                await page.getByRole('heading',{name:'Merope',exact:true}).waitFor();
+                await page.locator('#world canvas').waitFor();
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                assert.deepEqual(errors,[]);
                 await page.close();
               }
               const fallback = await browser.newPage();
@@ -145,6 +176,9 @@ jobs:
               await fallback.getByText('3D is unavailable.',{exact:false}).waitFor();
               await fallback.getByRole('button',{name:'Maia',exact:true}).click();
               await fallback.getByRole('heading',{name:'Maia',exact:true}).waitFor();
+              await fallback.goto('http://localhost:8765/alcyone/universe.html?chapter=solar&object=Earth#controls',{waitUntil:'domcontentloaded'});
+              await fallback.getByText('Text mode is active.').waitFor();
+              await fallback.getByRole('heading',{name:'Earth',exact:true}).waitFor();
             } finally {
               await browser.close();
             }

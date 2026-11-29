@@ -97,7 +97,7 @@ jobs:
                 await page.getByRole('button',{name:'Find direction'}).click();
                 assert.match(await page.locator('#finder-result').innerText(), /below the horizon.*Sun is above/);
                 const known = await page.evaluate(async () => {
-                  const {skyPosition} = await import('/alcyone/field-guide.mjs');
+                  const {skyPosition} = await import('/alcyone/field-guide.mjs?v=2');
                   return skyPosition(Date.UTC(2000,0,1,12),24.1703,56.7167-280.46061837);
                 });
                 assert(known.altitude > 89.99, 'A meridian crossing at matching latitude should place the object overhead');

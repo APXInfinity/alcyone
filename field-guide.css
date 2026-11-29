@@ -1,0 +1,27 @@
+.guide-nav,.guide-fields{display:flex;flex-wrap:wrap;gap:12px 20px}
+.guide-nav{margin-bottom:26px}
+.guide-nav a,.guide-card a{color:var(--gold);text-underline-offset:3px}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.guide-card,#gallery figure{padding:18px;margin:0;min-width:0;border:1px solid #d8bd8c40;background:#0b1020}
+#guide h3{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 16px}
+#gallery{margin-top:36px}
+#gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#05080e}
+#gallery figcaption{margin-top:12px;color:var(--muted)}
+#gallery strong{color:var(--gold)}
+.guide-card button,.guide-card input,.guide-card select{font:inherit;min-height:44px;border:1px solid #d8bd8c60;border-radius:2px;background:#161c31;color:var(--ink);padding:6px 10px;max-width:100%;color-scheme:dark}
+.guide-card button{cursor:pointer}
+.guide-card button:disabled{opacity:.5;cursor:default}
+.guide-card input:focus-visible,.guide-card select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.guide-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.guide-fields input,.guide-fields label{display:block;width:100%}
+#journey-view,#card-preview{min-height:150px;background:radial-gradient(ellipse at 75% 45%,#23355d,transparent 62%),#090d1e;position:relative;overflow:hidden;border:1px solid #d8bd8c30}
+#journey-view span{position:absolute;top:50%;left:var(--journey-position,10%);width:var(--journey-size,16px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#f1f6ff;box-shadow:0 0 24px 8px #8faeff;transition:left .8s ease,width .8s ease}
+.guide-distance{color:var(--gold)!important;margin-bottom:0}
+.lab-row{margin:14px 0}
+.lab-track{display:block;height:9px;margin-top:5px;background:#ffffff12}
+.lab-track i{display:block;height:100%;background:#d8bd8c}
+#card-preview{display:grid;align-content:center;gap:4px;padding:15px;margin:12px 0;color:var(--gold)}
+#card-preview strong{font:normal clamp(34px,6vw,54px) 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+@media(max-width:750px){.guide-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.guide-fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#journey-view span{transition:none}}
